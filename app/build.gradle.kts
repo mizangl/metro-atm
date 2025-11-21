@@ -5,6 +5,7 @@ plugins {
 
     // Apply the Application plugin to add support for building an executable JVM application.
     application
+    id("dev.zacsweers.metro") version "0.7.6"
 }
 
 dependencies {

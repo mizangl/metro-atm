@@ -4,10 +4,29 @@
 ## Setup
 
 To explain how to use Metro, we will build a command line ATM application. It will track the balance of accounts and accept commands on the command line:
-```agsl
+```text
 > deposit 20
 > withdraw 10
 ```
 
 First, we’ll create a Command interface for each of the possible textual commands that the ATM can handle.
 And we’ll create a CommandRouter that can collect multiple Commands and route input strings to them based on the first word in the input. To start, we’ll give it an empty map of commands.
+
+Ok. Nothing happens since our CommandRouter is empty.
+
+Let's change our example and use Metro `@DependencyGraph` to create an instance of CommandRouter.
+Graphs expose types from the object graph via accessor properties or functions.
+```kotlin
+@DependencyGraph
+interface AppGraph {
+    val router: CommandRouter
+}
+```
+We also add `@Inject` to the `CommandRouter` constructor to tell Metro to provide the dependencies for it.
+```kotlin
+@Inject
+class CommandRouter(/*...*/) {
+    // ...
+}
+```
+This annotation is used to indicate that the annotated declaration expects to have its dependencies injected.

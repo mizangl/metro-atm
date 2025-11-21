@@ -2,9 +2,11 @@ package command.router
 
 import command.Command
 import command.Result
+import dev.zacsweers.metro.Inject
 
+@Inject
 class CommandRouter(
-    private val commands: Map<String, Command>
+    private val commands: Map<String, Command> = emptyMap(),
 ) {
 
     fun route(input: String): Result {
