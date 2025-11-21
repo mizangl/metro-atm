@@ -7,7 +7,7 @@ import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.DependencyGraph
 
 @DependencyGraph
-interface AppGraph {
+interface AppGraph: OutputterProvider {
     val router: CommandRouter
 
     @Binds val HelloCommand.bind: Command

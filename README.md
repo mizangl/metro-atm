@@ -55,3 +55,26 @@ Rules:
 ```kotlin
 @Binds val HelloCommand.bind: Command
 ```
+Let's remove `println()` and replace it with another abstraction.
+```kotlin
+fun interface Outputter {
+    fun output(message: String)
+}
+```
+Now, like we did with Command, we have to indicate to Metro how to build it.
+Here is where `@Provides` enter to play. This annotation is used on callable declarations in a class to provide instances of a given type to dependency graph
+It can be used directly on the Dependency Graph or super types that graphs extend.
+
+```kotlin
+interface OutputterProvider {
+    @Provides
+    fun provideOutputter(): Outputter = Outputter { println(it) }
+}
+```
+and then, our graph ends
+```kotlin
+@DependencyGraph
+interface AppGraph: OutputterProvider {
+// ...
+}
+```
