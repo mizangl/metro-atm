@@ -21,3 +21,14 @@ enum class Status {
     INVALID,
     HANDLED,
 }
+
+interface SingleArgCommand : Command {
+
+    override fun handleInput(input: List<String>): Result {
+        return if (input.size == 1) handleArg(input.first()) else {
+            Result.invalid()
+        }
+    }
+
+    fun handleArg(arg: String): Result
+}

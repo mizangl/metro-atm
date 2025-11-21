@@ -78,3 +78,19 @@ interface AppGraph: OutputterProvider {
 // ...
 }
 ```
+Adding a `LoginCommand`, and then replacing the binding to it, we can run the example.
+```kotlin
+
+@Inject
+class LoginCommand(
+    private val outputter: Outputter
+): SingleArgCommand {
+
+    override val key: String = "login"
+
+    override fun handleArg(arg: String): Result {
+        outputter.output("logging in as $arg")
+        return Result.handled()
+    }
+}
+```
