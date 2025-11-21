@@ -94,3 +94,39 @@ class LoginCommand(
     }
 }
 ```
+
+So far, CommandRouter only supports a single command at a time, but we’d like to have it support many commands.
+We want CommandRouter to depend on multiple commands instead of just one. Since our CommandRouter wants a map of commands, we’ll use Multibindings.
+Multibindings are implicitly declared by the existence of providers annotated with `@IntoSet`, `@IntoMap`, or `@ElementsIntoSet`.
+We update our graph
+```kotlin
+@DependencyGraph
+interface AppGraph: OutputterProvider {
+    val router: CommandRouter
+
+    @Multibinds
+    val commands: Map<String, Command>
+
+    @Binds
+    @IntoMap
+    @StringKey("hello")
+    val HelloCommand.bind: Command
+
+    @Binds
+    @IntoMap
+    @StringKey("login")
+    val LoginCommand.bind: Command
+}
+```
+and we can inject the command map into our CommandRouter.
+```kotlin
+@Inject
+class CommandRouter(
+    private val commands: Map<String, Command>,
+    //...
+) {
+    //...
+}
+```
+Map multibindings use `@IntoMap` and require a map key annotation. Map keys are any annotation annotated with `@MapKey`. Metro’s runtime includes a number of common ones like `@ClassKey` and `@StringKey`.
+

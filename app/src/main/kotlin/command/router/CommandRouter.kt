@@ -7,15 +7,14 @@ import out.Outputter
 
 @Inject
 class CommandRouter(
-    private val command: Command,
+    private val commands: Map<String, Command>,
     private val outputter: Outputter,
 ) {
 
-    private val commands: Map<String, Command> = mapOf(command.key to command)
-
     fun route(input: String): Result {
         val split = split(input)
-        if (split.isEmpty()) return Result.invalid().also { outputter.output("couldn't understand: $input. please try again.") }
+        if (split.isEmpty()) return Result.invalid()
+            .also { outputter.output("couldn't understand: $input. please try again.") }
 
         val commandKey = split.first()
         val command = commands[commandKey] ?: return Result.invalid()
