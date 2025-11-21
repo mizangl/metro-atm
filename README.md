@@ -130,3 +130,21 @@ class CommandRouter(
 ```
 Map multibindings use `@IntoMap` and require a map key annotation. Map keys are any annotation annotated with `@MapKey`. Metro’s runtime includes a number of common ones like `@ClassKey` and `@StringKey`.
 
+Now that users can log in, let’s add some code that is specific to the logged-in user. The following Database class keeps track of each user and their account balance. It can keep track of multiple users and different balances.
+Now let’s incorporate the database into LoginCommand to print the current balance when a user logs in.
+```kotlin
+@Inject
+class LoginCommand(
+    private val outputter: Outputter,
+    private val database: Database,
+): SingleArgCommand {
+
+    override val key: String = "login"
+
+    override fun handleArg(arg: String): Result {
+        val account = database.getAccount(arg)
+        outputter.output("${account.username} is logged in with balance ${account.balance}.")
+        return Result.handled()
+    }
+}
+```
