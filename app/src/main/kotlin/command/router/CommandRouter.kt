@@ -1,13 +1,16 @@
 package command.router
 
 import command.Command
+import command.HelloCommand
 import command.Result
 import dev.zacsweers.metro.Inject
 
 @Inject
 class CommandRouter(
-    private val commands: Map<String, Command> = emptyMap(),
+    private val helloCommand: HelloCommand
 ) {
+
+    private val commands: Map<String, Command> = mapOf(helloCommand.key to helloCommand)
 
     fun route(input: String): Result {
         val split = split(input)

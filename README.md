@@ -30,3 +30,14 @@ class CommandRouter(/*...*/) {
 }
 ```
 This annotation is used to indicate that the annotated declaration expects to have its dependencies injected.
+
+If you’ve tried to run the example so far, you’ll see that it doesn’t know how to respond to any commands. Let’s change that!
+
+First, let’s create an implementation of Command:
+
+```kotlin
+@Inject
+class HelloCommand : Command 
+```
+
+We can change the CommandRouter dependency and add the HelloCommand now to it, with that we can fill the command map.
