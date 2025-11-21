@@ -41,3 +41,17 @@ class HelloCommand : Command
 ```
 
 We can change the CommandRouter dependency and add the HelloCommand now to it, with that we can fill the command map.
+But wait, CommandRouter's should depend on any Command
+```kotlin
+@Inject
+class CommandRouter(
+    private val command: Command
+)
+```
+Like Dagger, Metro supports this with @Binds; an abstract provider can be specified with the following conditions.
+Rules:  
+- It must be abstract.
+- It must define one extension receiver that is a subtype of its provided type
+```kotlin
+@Binds val HelloCommand.bind: Command
+```
