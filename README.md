@@ -270,3 +270,9 @@ interface UserCommandsRouter {
 /* ... */
 }
 ```
+Now we can continue with the LogoutCommand. It's a simple command, and it's only visible in the user extension graph.
+```kotlin
+override fun handleInput(input: List<String>): Result {
+        return if (input.isEmpty()) Result.completed() else Result.invalid()
+    }
+```

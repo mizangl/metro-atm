@@ -2,6 +2,7 @@ package di
 
 import command.Command
 import command.DepositCommand
+import command.LogoutCommand
 import command.router.CommandRouter
 import data.Account
 import dev.zacsweers.metro.AppScope
@@ -24,6 +25,11 @@ interface UserCommandsRouter {
     @IntoMap
     @StringKey("deposit")
     val DepositCommand.bind: Command
+
+    @Binds
+    @IntoMap
+    @StringKey("logout")
+    val LogoutCommand.bind: Command
 
     @ContributesTo(AppScope::class)
     @GraphExtension.Factory
