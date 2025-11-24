@@ -167,3 +167,87 @@ interface AppGraph: OutputterProvider {
     // ...
 }
 ```
+
+Ok. Now we have some weird behavior. We can do a deposit, but we have to enter our username even if we are already logged in.
+We have to do a refactor to fix this, introducing a CommandProcessor that will contain a stack of commands. Pushing onto the stack will enable a new set of commands to be processed. Popping from the stack will return to the previous set of commands.
+```kotlin
+@SingleIn(AppScope::class)
+@Inject
+class CommandProcessor(
+    commandRouter: CommandRouter,
+    private val commandRouterStack: ArrayDeque<CommandRouter> = ArrayDeque()
+) {
+
+    init {
+        commandRouterStack.addLast(commandRouter)
+    }
+
+    fun process(input: String): Status {
+        val result = commandRouterStack.first().route(input)
+        if (result.status == Status.INPUT_COMPLETED) {
+            commandRouterStack.removeFirst()
+            return if (commandRouterStack.isEmpty()) Status.INPUT_COMPLETED else Status.HANDLED
+        }
+        result.nestedCommandRouter?.let(commandRouterStack::addFirst)
+
+        return result.status
+    }
+}
+```
+```kotlin
+data class Result(
+    val status: Status,
+    val nestedCommandRouter: CommandRouter? = null
+) {
+    companion object {
+        fun handled() = Result(Status.HANDLED)
+        fun invalid() = Result(Status.INVALID)
+        fun completed() = Result(Status.INPUT_COMPLETED)
+        fun enterNestedCommandSet(commandRouter: CommandRouter) = Result(
+            Status.HANDLED,
+            commandRouter
+        )
+    }
+}
+
+enum class Status {
+    INVALID,
+    HANDLED,
+    INPUT_COMPLETED
+}
+```
+Metro already knows how to create a CommandRouter from a Map<String, Command>, but those commands apply to all users. That requires specifying the username for every command. So that we don’t have to do that, let’s add a concept of a user session and commands that only apply while a user is logged in. But how can we create two different CommandRouters with different Maps, one for logged-out users and one for logged-in users?
+
+Dependency graphs can be extended via graph extensions. As the name implies, graph extensions extend a parent graph they are declared for and contain a superset of bindings that includes both the parent graph(s) and their own. These are similar in functionality to Dagger’s Subcomponents.
+
+```kotlin
+@GraphExtension
+interface UserCommandsRouter {
+
+    val router: CommandRouter
+
+    @ContributesTo(AppScope::class)
+    @GraphExtension.Factory
+    interface Factory {
+        fun createUserCommandsRouter(@Provides account: Account): UserCommandsRouter
+    }
+}
+```
+`@Provides` is analogous to Dagger’s `@BindsInstance`, which makes arbitrary objects requestable by other binding methods in the graph.
+
+So we can refactor our DepositCommand to use the account like:
+```kotlin
+@Inject
+class DepositCommand(
+    private val account: Account,
+    override val outputter: Outputter,
+) : BigDecimalCommand {
+
+    override val key: String = "deposit"
+
+    override fun handleAmount(amount: BigDecimal) {
+        account.deposit(amount)
+        outputter.output("${account.username} has deposited ${amount}.")
+    }
+}
+```

@@ -2,12 +2,14 @@ package command
 
 import data.source.Database
 import dev.zacsweers.metro.Inject
+import di.UserCommandsRouter
 import out.Outputter
 
 @Inject
 class LoginCommand(
     private val outputter: Outputter,
     private val database: Database,
+    private val userCommandsRouterFactory: UserCommandsRouter.Factory,
 ): SingleArgCommand {
 
     override val key: String = "login"
@@ -15,6 +17,8 @@ class LoginCommand(
     override fun handleArg(arg: String): Result {
         val account = database.getAccount(arg)
         outputter.output("${account.username} is logged in with balance ${account.balance}.")
-        return Result.handled()
+        return Result.enterNestedCommandSet(
+            userCommandsRouterFactory.createUserCommandsRouter(account).router
+        )
     }
 }

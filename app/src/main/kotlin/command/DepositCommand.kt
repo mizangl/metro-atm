@@ -1,22 +1,20 @@
 package command
 
-import data.source.Database
+import data.Account
 import dev.zacsweers.metro.Inject
 import out.Outputter
+import java.math.BigDecimal
 
 @Inject
 class DepositCommand(
-    private val database: Database,
-    private val outputter: Outputter,
-): Command {
+    private val account: Account,
+    override val outputter: Outputter,
+) : BigDecimalCommand {
 
     override val key: String = "deposit"
 
-    override fun handleInput(input: List<String>): Result {
-        if (input.size != 2) return Result.invalid()
-        val account = database.getAccount(input.first())
-        account.deposit(input.last().toBigDecimal())
-        outputter.output("${account.username} has deposited ${input.last()}.")
-        return Result.handled()
+    override fun handleAmount(amount: BigDecimal) {
+        account.deposit(amount)
+        outputter.output("${account.username} has deposited ${amount}.")
     }
 }
