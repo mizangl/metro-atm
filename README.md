@@ -148,3 +148,22 @@ class LoginCommand(
     }
 }
 ```
+
+Now, we introduced a subtle bug, where the Database it will be created several times. Let's focus on the deposit command.
+So, now if we make a deposit, the balance is updated, but if we run a new login with the same username, the balance is not updated.
+
+That's because every time we request a Database instance, a new one is created. To fix this, we can use Scopes to share instances across the object graph.
+Scopes must be applied to either the injected class or the provider function providing that binding. They must also match the graph that they are used in.
+```kotlin
+@SingleIn(AppScope::class)
+@Inject
+class Database(
+    private val accounts: HashMap<String, Account> = hashMapOf()
+) { /* ... */ }
+```
+```kotlin
+@DependencyGraph(scope = AppScope::class)
+interface AppGraph: OutputterProvider {
+    // ...
+}
+```
