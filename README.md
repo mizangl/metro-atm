@@ -276,3 +276,87 @@ override fun handleInput(input: List<String>): Result {
         return if (input.isEmpty()) Result.completed() else Result.invalid()
     }
 ```
+Now, we can log in and log out with different users. Let's handle the withdrawal command.
+
+```kotlin
+@Inject
+class WithdrawCommand(
+    override val outputter: Outputter,
+    private val account: Account,
+    private val minimumBalance: BigDecimal,
+    private val maximumAmount: BigDecimal,
+): BigDecimalCommand {
+
+    override val key: String = "withdraw"
+
+    override fun handleAmount(amount: BigDecimal) {
+        if (amount > maximumAmount) {
+            outputter.output("Amount cannot be greater than $maximumAmount.")
+            return
+        }
+
+        val newBalance = account.balance - amount
+        if (newBalance < minimumBalance) {
+            outputter.output("Balance cannot be less than $minimumBalance.")
+            return
+        }
+
+        account.withdraw(amount)
+        outputter.output("${account.username} has withdrawn ${amount}.")
+    }
+}
+```
+We defined two properties to configure the withdrawal command: the minimum balance and the maximum amount. But we are going to inject two properties of the same Type, and that is a DuplicateBinding error.
+To fix that, we can use a qualifier to differentiate the two properties.
+```kotlin
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+@MustBeDocumented
+@Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.FUNCTION)
+annotation class MaximumWithdrawAmount
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+@MustBeDocumented
+@Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.FUNCTION)
+annotation class MinimumBalance
+```
+Like Dagger and KI, Metro supports qualifier annotations to allow disambiguation of types. These are applied at injection and provision sites.
+
+Ok, we defined a fixed Maximum withdrawal amount, but if we do, several withdraws can exceed the limit, and we are not taking care if we make a deposit. Let's fix that by introducing a dynamic maximum withdraw amount per user session.
+
+```kotlin
+class WithdrawLimiter(
+    @MaximumWithdrawAmount val maxAmount: BigDecimal,
+) {
+
+    var remainingWithdraw: BigDecimal
+        private set
+
+    init {
+        remainingWithdraw = maxAmount
+    }
+
+    fun recordDeposit(amount: BigDecimal) {
+        remainingWithdraw += amount
+    }
+
+    fun recordWithdraw(amount: BigDecimal) {
+        remainingWithdraw -= amount
+    }
+}
+```
+We can inject it into the WithdrawCommand and DepositCommand constructor. However, we will have the same issue with the database, but in this case we cannot use `@SingleIn(AppScope::class)`, since we only want for the user session.
+We must create our `Scope`. Like Dagger and KI, Metro supports scopes to limit instances of types on the dependency graph. A scope is any annotation annotated with `@Scope`
+```kotlin
+@Scope
+annotation class Session
+```
+We add the annotation to the WithdrawLimiter
+```kotlin
+@SingleIn(Session::class)
+class WithdrawLimiter
+```
+And we also have to add it to the UserCommandsRouter extension graph.
+
+Now we are able to have an initial maximum withdrawal, and if we do a deposit in the same session, we are able to withdraw more.
