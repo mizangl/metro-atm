@@ -1,7 +1,6 @@
 package di
 
 import command.Command
-import command.DepositCommand
 import command.HelloCommand
 import command.LoginCommand
 import command.processor.CommandProcessor

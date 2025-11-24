@@ -18,6 +18,9 @@ interface UserCommandsRouter {
     val router: CommandRouter
 
     @Binds
+    val Account.account: Account?
+
+    @Binds
     @IntoMap
     @StringKey("deposit")
     val DepositCommand.bind: Command

@@ -235,7 +235,7 @@ interface UserCommandsRouter {
 ```
 `@Provides` is analogous to Dagger’s `@BindsInstance`, which makes arbitrary objects requestable by other binding methods in the graph.
 
-So we can refactor our DepositCommand to use the account like:
+So we can refactor our DepositCommand to use and injected account instance like:
 ```kotlin
 @Inject
 class DepositCommand(
@@ -249,5 +249,24 @@ class DepositCommand(
         account.deposit(amount)
         outputter.output("${account.username} has deposited ${amount}.")
     }
+}
+```
+
+We can notice that after we log in, we can keep executing the login command. We can fix this using Metro optional binding, that is Metro supports optional bindings by leaning on Kotlin’s native support for default parameter values. These are checked at injection sites and are allowed to be missing from the dependency graph when performing a lookup at validation/code-gen time.
+Adding a nullable Account to the LoginCommand constructor, we can make the account optional.
+```kotlin
+@Inject
+class LoginCommand(
+    /* ... */
+    private val account: Account? = null
+): SingleArgCommand {/* ... */}
+```
+Now, we have to deal with there is no `Account?` provider, `Account` provider cannot satisfy a `Account?`. As nullability is a first-class concept in Kotlin, Metro supports it too. In short, Metro will treat nullable types as different type keys than their non-nullable analogues. That is to say, Account and Account? are treated as distinct types in Metro.
+We have to add a valid binding to fix that. 
+
+```kotlin
+interface UserCommandsRouter {
+    @Binds val Account.account: Account?
+/* ... */
 }
 ```
