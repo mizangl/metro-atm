@@ -1,4 +1,4 @@
-# metro-atm
+# metro-atm (in progress)
 
 
 ## Setup
@@ -360,3 +360,5 @@ class WithdrawLimiter
 And we also have to add it to the UserCommandsRouter extension graph.
 
 Now we are able to have an initial maximum withdrawal, and if we do a deposit in the same session, we are able to withdraw more.
+
+Let's start with some refactoring to make the code more readable and maintainable (metro style).
